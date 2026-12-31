@@ -46,6 +46,6 @@ Start-Process ".\build\reports\tests\test\index.html"
 | Duplicate mod identifier | Remove extra CommandCraft copies from the development profile. |
 | Camera button refuses entry | Use private Creative single player with LAN sharing off. |
 | Markers are missing | Open Camera preview, press Home and toggle T once. |
-| A target shows an action but nothing moves | This milestone displays orders only. Check the friendly count and preview feedback. |
+| A target shows an action but nothing moves | T previews orders. Press M for movement, select models, then right click dry ground. |
 
 Use a disposable world for the [manual checks](testing.md). Keep run directories outside Git.

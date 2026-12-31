@@ -24,14 +24,20 @@ CommanderScreen samples the scaled pointer every render frame. InputConstants su
 
 The test radius is 128 blocks around the player. Replace that clamp with map boundaries after match creation exists. Loaded chunks still depend on the normal client view distance. GroundHeight reads five loaded columns within three blocks, scanning down at most 48 blocks from the surface for natural materials. Median filtering rejects isolated outliers. Target height is sampled at most ten times per second while crossing columns. The pivot eases toward it each frame. A tall building can exhaust the scan and a roof made of natural materials can be misclassified. No reliable block ownership history exists yet.
 
-F8 samples general data four times per second. The pan bar uses displacement per frame after boundary clamping divided by the simulation step. Labels are cached in tenths of a block per second. The heap display uses JVM memory, not system RAM. Coordinates come from the actual camera. There is no live RTS simulation yet, so its line marks it inactive.
+F8 samples general data four times per second. The pan bar uses displacement per frame after boundary clamping divided by the simulation step. Labels are cached in tenths of a block per second. The heap display uses JVM memory, not system RAM. Coordinates come from the actual camera. Exercises use a compact panel. The normal view reports no active match.
 
 ## Visibility and selection
 
 GroundHeight.protect checks the camera's horizontal footprint at the requested zoom against loaded surface columns. Solid collision or liquid raises the pivot immediately. Extra lift decays when clear. An intervening cliff can still obscure the target. The distance readout measures pivot to eye, so ground clearance can exceed it.
 
-LeafWindow publishes an immutable, quantized sight corridor to mesh workers. The section compiler receives air only for tagged leaves inside this corridor. Previous and new volumes mark loaded sections dirty if their palettes can contain leaves. Screen removal clears the mask before requesting a rebuild. The mask is approximate. Rendering may lag while sections rebuild. This hook assumes Minecraft 26.4.1's standard section compiler. Toast suppression leaves the queue intact.
+LeafWindow publishes an immutable, quantized sight corridor to mesh workers. In this corridor the section compiler hides leaves and upper vertical logs, and substitutes a low slab for the base of a vertical log stack on soil. This heuristic can affect built structures. Only the mesh changes. Previous and new volumes mark loaded sections dirty if their palettes can contain leaves or logs. Screen removal clears the mask before requesting a rebuild. The mask is approximate. Rendering may lag while sections rebuild. This hook assumes Minecraft 26.4.1's standard section compiler. Toast suppression leaves the queue intact.
 
 PracticeField projects fixed markers on a horizontal plane using camera pitch, FOV and pan. A bit mask records the six friendly selections. Each of ten control groups stores its own snapshot. Markers are overlays, so terrain depth does not hide them. PracticeOverlay owns pointer hit tests and routes both the badge and order notification through the same action resolver. The exercise does not submit orders to a server.
 
 Target focus is a separate index and never enters a control group. The cursor resolves the target's action even with zero friendly units. Right click identifies the current pointer target independently. The square hit area measures 13 pixels per side, includes one pixel of tolerance and uses the nearest marker on overlap. Diagnostics draw before markers.
+
+## Movement budget
+
+The integrated server stays paused. The client handles one temporary squad. OutdoorMap allocates 329 by 329 integer entries on entry, about 423 KiB before object overhead. Each height lookup scans at most 48 blocks on first use. Missing chunks are blocked and can be retried. Leaving the exercise discards the cache.
+
+Each route search uses A* with a budget of 4096 queue removals. The terrain check permits a step of one block. Tanks require a clear square three blocks wide. Formation slots are reserved separately to reduce crowding. A bounded search may fail even if a longer path exists. Searches run on the client thread, so measure frame times when issuing orders before increasing the unit count.

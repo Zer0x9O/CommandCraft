@@ -13,6 +13,13 @@ public final class TabletClient implements ClientModInitializer {
     /** Keep the preview local even when an integrated server shares this JVM. */
     @Override
     public void onInitializeClient() {
+        // Submit opaque voxel geometry only during the optional movement drill.
+        net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS
+                .register(
+                        ctx -> {
+                            if (Minecraft.getInstance().gui.screen()
+                                    instanceof CommanderScreen screen) screen.submitUnits(ctx);
+                        });
         UseItemCallback.EVENT.register(
                 (player, level, hand) -> {
                     // Delegate unrelated item use to Minecraft and avoid opening a GUI on the

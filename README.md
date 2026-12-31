@@ -3,15 +3,15 @@
 [![CommandCraft CI](https://github.com/Zer0x9O/CommandCraft/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/Zer0x9O/CommandCraft/actions/workflows/build.yml)
 
 > [!WARNING]
-> **Alpha 8 · In active development**
+> **Alpha 9 · In active development**
 >
 > Features are incomplete and may change or break between builds. Test in a new Creative world with LAN sharing turned off. Back up existing worlds before trying the mod.
 
-**Minecraft Java Edition 26.4.1 · Fabric · v0.1.0-alpha.8**
+**Minecraft Java Edition 26.4.1 · Fabric · v0.1.0-alpha.9**
 
 CommandCraft is a real time strategy mod for Minecraft inspired by **Command & Conquer: Red Alert 2**. Open an RTS Tablet to try a commander camera with a fixed angle, organize infantry and tank markers into control groups, and preview orders over your own terrain.
 
-This milestone focuses on controls. The units are projected symbols. They do not move, fight or change the world. The economy exercise runs locally, and closing the tablet clears it.
+Press **M** in Camera preview to command four infantry and two tanks. Press **T** to practice selection on fixed markers. Switching exercises clears the current squad. The models exist only in the preview. Combat and persistent armies are still planned. The economy exercise runs locally, and closing the tablet clears it.
 
 [Controls](#controls) · [Build](#build-from-source) · [Source walkthrough](docs/walkthrough.md) · [Architecture](docs/design.md) · [Tests](docs/testing.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
 
@@ -22,6 +22,7 @@ This milestone focuses on controls. The units are projected symbols. They do not
 3. Right click the **RTS Tablet** while aiming into the sky. The item currently uses the vanilla paper model. The server gives you one on join if you have room.
 4. Choose **Camera preview** and press **T**. Double click an infantry marker. All four infantry should show white outlines and green bars.
 5. Click the red **X**. The amber outline marks the target while all four infantry stay selected. Right click it to preview an attack. Press Escape to return to the tablet.
+6. Reopen Camera preview and press **M** on open dry ground. Drag around all six models. Choose a formation with **F**, then right click open ground. Hold **Shift** to see routes. Press **H** to halt.
 
 If the tablet is missing, free an inventory slot and rejoin. With commands enabled, use `/give @s commandcraft_rts:rts_tablet`.
 
@@ -34,6 +35,10 @@ If the tablet is missing, free an inventory slot and rejoin. With commands enabl
 | Wheel | Zoom between 16 and 56 blocks |
 | Home | Recenter and restore the default distance of 28 blocks |
 | F8 | Toggle diagnostics. Practice uses a compact panel |
+| M | Start or end the movement drill |
+| F | Cycle Auto, Line, Column, Wedge and Box for the next order |
+| H | Stop selected units |
+| Hold Shift | Display planned routes during movement |
 | T | Start or end selection practice |
 | Left click or drag | Select a friendly marker or draw a rectangle |
 | Shift + click or Shift + drag | Toggle one friendly or add an area |
@@ -41,12 +46,12 @@ If the tablet is missing, free an inventory slot and rejoin. With commands enabl
 | Ctrl + 0 to 9 | Store a snapshot of the current squad |
 | 0 to 9 or Shift + 0 to 9 | Recall a group or add it to the selection |
 | Left click a target | Inspect it without clearing the squad |
-| Right click | Preview the action under the cursor |
+| Right click | Move on dry ground in M or preview an action in T |
 | Escape | Return to the tablet |
 
 The camera has a fixed 45° heading, a 50° downward tilt and zero pan acceleration. The preview radius is 128 blocks. Move the pointer inside the window after using Home or dragging to rearm edge scrolling.
 
-### Reading the battlefield
+### Reading the markers in T mode
 
 | Symbol | Role | Interaction |
 | --- | --- | --- |
@@ -83,12 +88,12 @@ Run in the IntelliJ PowerShell terminal.
 
 On Linux or macOS, use `./gradlew clean build` and `./gradlew runClient`. The development client loads the project automatically. Leave its mods folder free of additional CommandCraft copies.
 
-The installable build is `build/libs/commandcraft_rts-0.1.0-alpha.8.jar`. The sources JAR is for reading Java code. [Development setup](docs/development.md) covers the wrapper, dependency versions, reports and troubleshooting.
+The installable build is `build/libs/commandcraft_rts-0.1.0-alpha.9.jar`. The sources JAR is for reading Java code. [Development setup](docs/development.md) covers the wrapper, dependency versions, reports and troubleshooting.
 
 ## Known limits
 
 * Camera preview requires private Creative single player. The dedicated battlefield button is a placeholder.
-* The renderer hides nearby leaves temporarily. Trunks remain visible. Terrain estimates can misread roofs, and mesh changes may lag behind the camera.
+* The renderer hides nearby leaves temporarily. Some vertical log stacks appear as low stumps. Their actual collision stays intact. Terrain estimates can misread roofs, and mesh changes may lag behind the camera.
 * Map coverage depends on loaded chunks. Projected markers can appear over terrain that would obscure physical units.
 * Closing the tablet clears the production exercise. Leaving practice clears selection and groups. No match is saved.
 

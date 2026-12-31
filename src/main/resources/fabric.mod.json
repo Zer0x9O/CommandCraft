@@ -3,7 +3,7 @@
   "id": "commandcraft_rts",
   "version": "${version}",
   "name": "CommandCraft",
-  "description": "RTS tablet and economy prototype for one player.",
+  "description": "RTS camera, selection and movement drills for one player.",
   "authors": ["Zer0x9O"],
   "license": "MIT",
   "environment": "*",

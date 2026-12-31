@@ -1,5 +1,9 @@
 # Changes
 
+## 0.1.0-alpha.9 (in testing)
+
+Added a temporary movement drill with six voxel models, five formations, route previews and halt orders. Tanks need more clearance than infantry. The original selection exercise remains available on T. Nearby vertical log stacks can appear as stumps during camera preview.
+
 ## 0.1.0-alpha.8
 
 Separated target inspection from squad selection. Added action feedback with no squad, square hit testing, and a compact practice diagnostics panel.

@@ -23,6 +23,6 @@ abstract class PreviewLeavesMixin {
                             target =
                                     "Lnet/minecraft/client/renderer/chunk/RenderSectionRegion;getBlockState(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState;"))
     private BlockState commandcraft$mask(RenderSectionRegion region, BlockPos pos) {
-        return LeafWindow.visible(pos, region.getBlockState(pos));
+        return LeafWindow.visible(region, pos, region.getBlockState(pos));
     }
 }

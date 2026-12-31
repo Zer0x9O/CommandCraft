@@ -40,7 +40,7 @@ public record LeafWindow(int x, int y, int z, int length) {
         int span = (int) Math.ceil(length * VisibilityMath.SIDE);
         int rise = (int) Math.ceil(length * VisibilityMath.SIN);
         int margin = (int) Math.ceil(8 + length * .10);
-        // Recompile only loaded sections whose palette can actually contain leaves.
+        // Recompile only loaded sections whose palette can actually contain leaves or logs.
         for (int sx = (x - margin) >> 4; sx <= ((x + span + margin) >> 4); sx++) {
             for (int sz = (z - span - margin) >> 4; sz <= ((z + margin) >> 4); sz++) {
                 var chunk = level.getChunkSource().getChunkNow(sx, sz);
@@ -50,7 +50,9 @@ public record LeafWindow(int x, int y, int z, int length) {
                 for (int sy = bottom; sy <= top; sy++) {
                     var section = chunk.getSection(level.getSectionIndexFromSectionY(sy));
                     if (!section.hasOnlyAir()
-                            && section.maybeHas(state -> state.is(BlockTags.LEAVES)))
+                            && section.maybeHas(
+                                    state ->
+                                            state.is(BlockTags.LEAVES) || state.is(BlockTags.LOGS)))
                         level.setSectionRangeDirty(sx, sy, sz, sx, sy, sz);
                 }
             }
@@ -58,21 +60,31 @@ public record LeafWindow(int x, int y, int z, int length) {
     }
 
     /**
-     * Substitute air for leaf geometry only. The world's block and collision data stay intact.
-     *
-     * @param pos sample position from the section compiler
-     * @param state original state read by the mesh worker
-     * @return air for masked leaves, otherwise the original state
+     * Reduce vertical trunk stacks to a low marker at the first log on soil. Read
+     * neighboring blocks from the immutable section snapshot only.
      */
-    public static BlockState visible(BlockPos pos, BlockState state) {
+    public static BlockState visible(
+            net.minecraft.client.renderer.chunk.RenderSectionRegion region,
+            BlockPos pos,
+            BlockState state) {
         LeafWindow mask = active;
-        if (mask == null || !state.is(BlockTags.LEAVES)) return state;
-        return VisibilityMath.inside(
-                        pos.getX() + .5 - mask.x,
-                        pos.getY() + .5 - mask.y,
-                        pos.getZ() + .5 - mask.z,
-                        mask.length)
-                ? Blocks.AIR.defaultBlockState()
-                : state;
+        if (mask == null || !(state.is(BlockTags.LEAVES) || state.is(BlockTags.LOGS))) return state;
+        if (!VisibilityMath.inside(
+                pos.getX() + .5 - mask.x,
+                pos.getY() + .5 - mask.y,
+                pos.getZ() + .5 - mask.z,
+                mask.length)) return state;
+        if (state.is(BlockTags.LOGS)) {
+            var axis = net.minecraft.world.level.block.RotatedPillarBlock.AXIS;
+            if (!state.hasProperty(axis)
+                    || state.getValue(axis) != net.minecraft.core.Direction.Axis.Y) return state;
+            var below = region.getBlockState(pos.below());
+            if (!below.is(BlockTags.LOGS)) {
+                if (!below.is(BlockTags.DIRT)
+                        || !region.getBlockState(pos.above()).is(BlockTags.LOGS)) return state;
+                return Blocks.OAK_SLAB.defaultBlockState();
+            }
+        }
+        return Blocks.AIR.defaultBlockState();
     }
 }

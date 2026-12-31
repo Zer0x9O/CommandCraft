@@ -13,7 +13,15 @@ public final class CommanderScreen extends Screen {
     // Restore this exact screen to retain its balance and partially paid order.
     private final TabletScreen parent;
     private PracticeOverlay practice;
-    private final long hintUntil = System.nanoTime() + 4_000_000_000L;
+    private MovementDrill drill;
+    private String hint = "M   Maneuvers     T   Selection practice";
+
+    /** Submit temporary units during the level geometry collection pass. */
+    void submitUnits(net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext ctx) {
+        if (drill != null) drill.submit(ctx);
+    }
+
+    private long hintUntil = System.nanoTime() + 4_000_000_000L;
     private final CameraRig rig = new CameraRig();
     private final CameraKeys keys = new CameraKeys();
     private final GroundHeight ground = new GroundHeight();
@@ -55,6 +63,7 @@ public final class CommanderScreen extends Screen {
         // Key releases may go to another application after a focus change.
         if (!minecraft.isWindowActive()) {
             if (practice != null) practice.cancel();
+            if (drill != null) drill.cancel();
             keys.clear();
             dragging = edgeArmed = false;
             rig.advance(0, 0, dt);
@@ -70,6 +79,7 @@ public final class CommanderScreen extends Screen {
             boolean inside = x >= 0 && x < width && y >= 0 && y < height;
             int right = inside ? CameraRig.edge(x, width) : 0;
             int forward = inside ? -CameraRig.edge(y, height) : 0;
+            if (drill != null && drill.captured(y)) right = forward = 0;
             if (inside && right == 0 && forward == 0) edgeArmed = true;
             keys.advance(rig, dt, edgeArmed ? right : 0, edgeArmed ? forward : 0);
         }
@@ -81,6 +91,7 @@ public final class CommanderScreen extends Screen {
             // Compute the visual mask from the corrected pivot, not the player position.
             LeafWindow.follow(minecraft.level, px, groundY, pz, rig.distance());
         }
+        if (drill != null && minecraft.isWindowActive()) drill.update(dt);
         return rig;
     }
 
@@ -96,6 +107,7 @@ public final class CommanderScreen extends Screen {
     public boolean keyPressed(KeyEvent event) {
         int key = event.key();
         if (key == InputConstants.KEY_HOME) {
+            if (drill != null) drill.cancel();
             if (practice != null) practice.cancel();
             keys.clear();
             edgeArmed = dragging = false;
@@ -103,14 +115,45 @@ public final class CommanderScreen extends Screen {
         if (keys.handle(key, true, rig)) return true;
         // SDL's physical number row is ordered 1 through 9, then 0.
         // Only intercept number keys while a practice field owns the group slots.
-        if (practice != null && key >= InputConstants.KEY_1 && key <= InputConstants.KEY_0) {
+        if (drill != null && drill.modifier(key, true)) return true;
+        if ((practice != null || drill != null)
+                && key >= InputConstants.KEY_1
+                && key <= InputConstants.KEY_0) {
             int digit = (key - InputConstants.KEY_1 + 1) % 10;
-            if (!event.repeat())
-                practice.group(digit, event.hasControlDown(), event.hasShiftDown());
+            if (!event.repeat()) {
+                if (drill != null) drill.group(digit, event.hasControlDown(), event.hasShiftDown());
+                else practice.group(digit, event.hasControlDown(), event.hasShiftDown());
+            }
             return true;
         }
         switch (key) {
+            case InputConstants.KEY_M -> {
+                if (!event.repeat()) {
+                    if (drill != null) drill = null;
+                    else {
+                        practice = null;
+                        rig.reset();
+                        keys.clear();
+                        edgeArmed = dragging = false;
+                        try {
+                            drill = new MovementDrill(minecraft);
+                        } catch (IllegalArgumentException unavailable) {
+                            hint = unavailable.getMessage();
+                            hintUntil = System.nanoTime() + 4_000_000_000L;
+                        }
+                    }
+                    nextReadout = Long.MIN_VALUE;
+                }
+            }
+            case InputConstants.KEY_F, InputConstants.KEY_H -> {
+                if (drill == null) return super.keyPressed(event);
+                if (!event.repeat()) {
+                    if (key == InputConstants.KEY_F) drill.formation();
+                    else drill.halt();
+                }
+            }
             case InputConstants.KEY_T -> {
+                drill = null;
                 if (!event.repeat()) {
                     if (practice == null) {
                         rig.reset();
@@ -137,12 +180,17 @@ public final class CommanderScreen extends Screen {
     /** Stop movement immediately on release. */
     @Override
     public boolean keyReleased(KeyEvent event) {
+        if (drill != null && drill.modifier(event.key(), false)) return true;
         return keys.handle(event.key(), false, rig) || super.keyReleased(event);
     }
 
     /** Anchor a drag with the middle mouse button at the current scaled pointer position. */
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean twice) {
+        if (drill != null && !dragging && (event.isLeftMouse() || event.isRightMouse())) {
+            drill.press(event, twice);
+            return true;
+        }
         if (practice != null && !dragging && (event.isLeftMouse() || event.isRightMouse())) {
             practice.press(event, twice);
             return true;
@@ -159,6 +207,10 @@ public final class CommanderScreen extends Screen {
     /** Include any motion between the last frame and the release event. */
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
+        if (drill != null && event.isLeftMouse()) {
+            drill.release(event);
+            return true;
+        }
         if (practice != null && event.isLeftMouse()) {
             practice.release(event);
             return true;
@@ -229,7 +281,7 @@ public final class CommanderScreen extends Screen {
         if (diagnostics && minecraft.level != null) {
             if (lines[0] == null || now >= nextReadout) refresh(now);
             // The old tall panel obscured the target row at 16 blocks.
-            if (practice != null) {
+            if (practice != null || drill != null) {
                 g.fill(5, 5, 249, 30, 0xdd102324);
                 g.text(font, lines[0], 10, 8, 0xffc4ffec);
                 g.text(font, lines[2], 10, 19, 0xffc4ffec);
@@ -243,7 +295,17 @@ public final class CommanderScreen extends Screen {
                 if (tenths > 0) g.fill(10, 80, 10 + 231 * tenths / 140, 85, 0xff5ceac2);
             }
         }
-        if (practice != null) {
+        if (drill != null) {
+            var win = minecraft.getWindow();
+            drill.draw(
+                    g,
+                    font,
+                    minecraft,
+                    width,
+                    height,
+                    (int) minecraft.mouseHandler.getScaledXPos(win),
+                    (int) minecraft.mouseHandler.getScaledYPos(win));
+        } else if (practice != null) {
             var window = minecraft.getWindow();
             practice.draw(
                     g,
@@ -257,7 +319,7 @@ public final class CommanderScreen extends Screen {
                     (int) minecraft.mouseHandler.getScaledYPos(window),
                     dragging);
         } else if (now < hintUntil) {
-            g.centeredText(font, "T   Selection practice", width / 2, height - 23, 0xffa3ffda);
+            g.centeredText(font, hint, width / 2, height - 23, 0xffa3ffda);
         }
     }
 
