@@ -1,6 +1,18 @@
-# Alpha.8 verification
+# Alpha 9 verification
 
-The previous Windows build confirmed WASD and Home. This build compiled directly against the 26.4.1 game and Fabric libraries under Java 25. All 36 headless tests passed. They cover the economy, geometry, keyboard state, edge bands, dragging, reversals, movement timing, clearance, masking and practice selection. They cannot validate live mixin loading, terrain classification, rendering, or OS input.
+Run `./gradlew.bat clean build` from the project root. Expect 52 tests. The tests cover simulation and input logic. They cannot verify renderer integration, actual frame times or live input.
+
+## Movement drill
+
+1. Use a fresh Creative Superflat world with LAN sharing off. Open Camera preview from the tablet. Press M on open ground. Expect four infantry and two tanks. Drag around all six. Confirm the selection count, health bars and panel.
+2. Press F without clicking terrain. Wait for Line, then click the panel to form Column. Cycle several times and check that the group stays centered. Right click dry ground about 15 blocks away. Hold Shift to inspect routes. Release Shift and check destination marks. Tanks should turn more slowly than infantry.
+3. Press H while moving. Verify an immediate stop. Order another move. Repeat for Column, Wedge, Box and Auto. Save a group with Ctrl + 1 and recall it with 1.
+4. Repeat with trees, a pond and a slope. Compare the same camera path before and during movement. Record frame times, long stalls on orders, stuck units and routes that enter water.
+5. Press T to switch to the marker exercise. Models should disappear. Return to M and exit with Escape. Verify tree geometry, HUD and normal player controls return. No units should persist.
+
+6. Set Line and send the squad along a clear straight route of about 30 blocks. Compare speeds once the tanks finish turning. Check that changing F during travel preserves the destination, then press H and F to regroup.
+7. Select just two idle units. Verify that the other four stay put. Repeat near water and watch for blocked slots.
+8. Park four infantry in a line across a tank route. Send a tank beyond them. Check that it detours when space permits. Repeat with the entire squad, testing both a diagonal and a reversal. Hold Shift if a tank hesitates to see which waypoint it is approaching.
 
 ## Gameplay checklist
 
@@ -14,7 +26,7 @@ The previous Windows build confirmed WASD and Home. This build compiled directly
 
 For performance checks use the same world, resolution, view distance and camera path. Compare repeated samples of 60 seconds with diagnostics off and on after warmup. Record FPS and frame times separately. No performance figures are claimed.
 
-## Alpha.8 acceptance checks
+## Camera and marker regression checks
 
 1. In a private Creative forest use 16, 28 and 56 blocks. Cross a ridge and inspect the closest view. Verify the near camera clears loaded terrain and leaves near the sight line disappear. Check for mesh delay or frame time spikes. Exit and wait for leaves to return.
 2. With an active tutorial check that the preview hides its toast. Check ordinary HUD restoration on exit.
@@ -29,6 +41,7 @@ Test at 16, 28 and 56 blocks with F8 open. Select infantry, left click each targ
 
 | Test class | Tests | What to inspect if a test fails |
 | --- | ---: | --- |
+| ManeuversTest | 16 | Arrival, routing, turning, congestion, ground picking and halt |
 | ProductionQueueTest | 6 | Payment timing, available credits and completion |
 | CameraRigTest | 4 | Camera geometry and zoom bounds |
 | CameraControlsTest | 9 | Pan speed, edge input, clearance and visibility |

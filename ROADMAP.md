@@ -10,9 +10,9 @@
 * [x] Support friendly selection, target inspection, groups and order previews.
 * [x] Verify selection retention after inspecting all four target types.
 
-## Next milestone
+## Alpha 9 in testing
 
-* [ ] Introduce moving infantry and tank models in a temporary exercise.
+* [x] Introduce moving infantry and tank models in a temporary exercise.
 * [ ] Validate terrain navigation, formation spacing and congestion.
 * [ ] Measure frame and simulation time before increasing the unit count.
 
