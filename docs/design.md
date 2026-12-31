@@ -41,3 +41,17 @@ Target focus is a separate index and never enters a control group. The cursor re
 The integrated server stays paused. The client handles one temporary squad. OutdoorMap allocates 329 by 329 integer entries on entry, about 423 KiB before object overhead. Each height lookup scans at most 48 blocks on first use. Missing chunks are blocked and can be retried. Leaving the exercise discards the cache.
 
 Each route search uses A* with a budget of 4096 queue removals. The terrain check permits a step of one block. Tanks require a clear square three blocks wide. Formation slots are reserved separately to reduce crowding. A bounded search may fail even if a longer path exists. Searches run on the client thread, so measure frame times when issuing orders before increasing the unit count.
+
+## Local formations
+
+F and the panel button use one handler. A group of two or more idle units takes its center from the mean of the selected positions. The layout faces camera forward. The planner subtracts the mean slot offsets before rounding to block coordinates so even a wedge stays near the squad. The center can be impassable because only the assigned slots require routes.
+
+Units share a pivot while regrouping. Repeated changes reuse it for the same squad, preventing drift from rounding or partial movement. Halt clears it. A travel order keeps its original goal if the player cycles formations. Only an explicit command triggers a search. Idle units do no extra planning per frame.
+
+The movement rates are 10 blocks per second for tanks and 4.4 for infantry. Terrain clearance, turn time and waiting for other units still affect arrival order.
+
+## Tank traffic
+
+The tank turns at up to five radians per second. It can travel toward the next cell while the hull catches up within 60 degrees. A sharper turn still requires pivoting. Infantry steer immediately. The local avoidance timer advances during turns so a tank cannot keep extending a wait by alternating between turning and steering.
+
+At order time the planner marks cells around stationary units outside the selection. A tank pays six extra search cost units per marked cell. This favors a detour without making a narrow route impassable. During travel infantry yield to moving tanks. Tanks still steer around moving infantry with a smaller correction. The tank avoidance window is 0.55 seconds per waypoint. Terrain and footprint checks continue after that window. Unit separation remains approximate, so models can overlap briefly in tight spaces.

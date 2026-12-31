@@ -1,6 +1,8 @@
 # Changes
 
-## 0.1.0-alpha.9 (in testing)
+## 0.1.0-alpha.9
+
+Tanks now cruise at 10 blocks per second, steer through shallow turns and favor open lanes around parked units. The formation key and panel regroup idle squads immediately without a move order.
 
 Added a temporary movement drill with six voxel models, five formations, route previews and halt orders. Tanks need more clearance than infantry. The original selection exercise remains available on T. Nearby vertical log stacks can appear as stumps during camera preview.
 

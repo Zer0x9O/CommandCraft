@@ -88,5 +88,5 @@ Resource files use strict JSON. Their explanations live here so comments cannot 
 
 1. CommanderScreen creates MovementDrill on M. The drill owns the six actors, the selection and the terrain cache. TabletClient submits the models only while that exercise is active.
 2. FieldView projects each model into the same GUI coordinates used by PracticeField. A right click traces a ray back into the terrain. OutdoorMap reads loaded columns on demand, rejecting water and trunks.
-3. Maneuvers assigns separate formation slots and searches for paths. Each actor follows its own route. H clears the selected routes.
+3. Maneuvers assigns separate formation slots and searches for paths. Each actor follows its own route. H clears the selected routes. Both F and the panel use MovementDrill.formation to request Maneuvers.regroup. A stationary selection gets local routes immediately.
 4. MovementDrill advances the actors in steps of one sixtieth of a second and draws the panel. VoxelUnits submits geometry relative to the camera. No Minecraft entities are spawned.

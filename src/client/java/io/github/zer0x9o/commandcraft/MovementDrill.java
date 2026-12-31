@@ -66,11 +66,14 @@ final class MovementDrill {
         return true;
     }
 
-    /** Cycle available destination layouts, applied on the next movement command. */
+    /** The F key and panel button both regroup the current idle squad. */
     void formation() {
         var modes = Maneuvers.Formation.values();
         world.formation = modes[(world.formation.ordinal() + 1) % modes.length];
-        note(world.formation + " on next move");
+        int accepted = world.regroup(selected);
+        if (accepted < 0) note(world.formation + " on next move");
+        else if (accepted == 0) note("No open slots");
+        else note(world.formation + "   " + accepted + " / " + selected.count() + " assigned");
     }
 
     /** Halt selected units, keeping the current formation setting. */

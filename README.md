@@ -22,7 +22,7 @@ Press **M** in Camera preview to command four infantry and two tanks. Press **T*
 3. Right click the **RTS Tablet** while aiming into the sky. The item currently uses the vanilla paper model. The server gives you one on join if you have room.
 4. Choose **Camera preview** and press **T**. Double click an infantry marker. All four infantry should show white outlines and green bars.
 5. Click the red **X**. The amber outline marks the target while all four infantry stay selected. Right click it to preview an attack. Press Escape to return to the tablet.
-6. Reopen Camera preview and press **M** on open dry ground. Drag around all six models. Choose a formation with **F**, then right click open ground. Hold **Shift** to see routes. Press **H** to halt.
+6. Reopen Camera preview and press **M** on open dry ground. Drag around all six models. Press **F** to assemble around the squad center. Right click open ground to travel. Hold **Shift** to see routes. Press **H** to halt.
 
 If the tablet is missing, free an inventory slot and rejoin. With commands enabled, use `/give @s commandcraft_rts:rts_tablet`.
 
@@ -36,7 +36,7 @@ If the tablet is missing, free an inventory slot and rejoin. With commands enabl
 | Home | Recenter and restore the default distance of 28 blocks |
 | F8 | Toggle diagnostics. Practice uses a compact panel |
 | M | Start or end the movement drill |
-| F | Cycle Auto, Line, Column, Wedge and Box for the next order |
+| F | Cycle Auto, Line, Column, Wedge and Box. Idle squads regroup immediately |
 | H | Stop selected units |
 | Hold Shift | Display planned routes during movement |
 | T | Start or end selection practice |
@@ -50,6 +50,10 @@ If the tablet is missing, free an inventory slot and rejoin. With commands enabl
 | Escape | Return to the tablet |
 
 The camera has a fixed 45° heading, a 50° downward tilt and zero pan acceleration. The preview radius is 128 blocks. Move the pointer inside the window after using Home or dragging to rearm edge scrolling.
+
+In M mode, select at least two idle units and press **F** or click the formation button. The squad walks into position without a ground click. During travel, changing the layout preserves the destination and applies to the next move. Press **H** then **F** to stop and regroup locally.
+
+Tanks cruise at 10 blocks per second and infantry at 4.4. Tanks steer through shallow turns. Sharp reversals, obstacles and different travel distances can still give infantry a head start.
 
 ### Reading the markers in T mode
 
