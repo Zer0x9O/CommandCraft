@@ -1,5 +1,7 @@
 # CommandCraft
 
+[![CommandCraft CI](https://github.com/Zer0x9O/CommandCraft/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/Zer0x9O/CommandCraft/actions/workflows/build.yml)
+
 > [!WARNING]
 > **Alpha 8 · In active development**
 >
