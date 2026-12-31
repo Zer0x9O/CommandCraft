@@ -5,6 +5,7 @@
   "name": "CommandCraft",
   "description": "RTS tablet and economy prototype for one player.",
   "authors": ["Zer0x9O"],
+  "license": "MIT",
   "environment": "*",
   "mixins": [{"config":"commandcraft.client.mixins.json","environment":"client"}],
   "entrypoints": {

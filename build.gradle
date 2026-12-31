@@ -57,3 +57,10 @@ java {
 }
 
 test { useJUnitPlatform() }
+
+// Include the license and copyright notice in both the mod and source archives.
+tasks.withType(Jar).configureEach {
+    from(["LICENSE", "NOTICE"]) {
+        into "META-INF/commandcraft_rts"
+    }
+}

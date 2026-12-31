@@ -13,3 +13,10 @@ Include the mod version, Minecraft version, Fabric Loader and API versions, oper
 5. Update the relevant guide, changelog and roadmap. Review staged files before committing.
 
 Keep saves, personal settings, generated outputs and credentials out of changes. Keep the Gradle Wrapper JAR tracked.
+
+## Licensing contributions
+
+Submit only work you have permission to contribute under the
+[MIT License](LICENSE). Preserve existing
+copyright notices and identify the source and license of any third party
+material. Do not include Minecraft files in a contribution.

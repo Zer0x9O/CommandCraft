@@ -93,3 +93,25 @@ The installable build is `build/libs/commandcraft_rts-0.1.0-alpha.8.jar`. The so
 * Closing the tablet clears the production exercise. Leaving practice clears selection and groups. No match is saved.
 
 See [contributing](CONTRIBUTING.md) for reproducible bug reports and project conventions.
+
+## License
+
+CommandCraft is open source under the [MIT License](LICENSE).
+
+Anyone can use, modify and share the original code, including in modpacks,
+commercial projects and private projects. Keep the copyright and permission
+notices in all copies or substantial portions of the software. You can include
+the full LICENSE file to do this.
+
+Minecraft and third party components remain subject to their own terms.
+
+## Optional credit
+
+If you use CommandCraft in a modpack or build on its code, a link back
+helps players find the original project. Feel free to copy this line into
+your README or project description.
+
+> [CommandCraft](https://github.com/Zer0x9O/CommandCraft) by [Zer0x9O](https://github.com/Zer0x9O)
+
+This public credit is optional. Please keep the copyright and permission
+notices as required by the [MIT License](LICENSE).
