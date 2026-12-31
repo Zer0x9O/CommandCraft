@@ -1,0 +1,37 @@
+# Architecture and decisions
+
+## Current implementation
+
+CommandCraft registers one item and listens for joins. The server checks inventory before adding an item. TabletClient handles use in air. TabletScreen owns a throwaway production exercise, so no client button can modify real match finances. GUI resizing retains progress because initialization only rebuilds widgets.
+
+ProductionQueue imports only Java collections. Each category will eventually have one line sharing the faction treasury. Each step charges the difference between cumulative costs rounded down before and after the step. For price P, duration D and funded steps t, payment equals floor(P × (t + 1) / D) minus floor(P × t / D). Multiplication uses long to avoid overflow. Failed payments leave progress unchanged. With a duration longer than the price some installments are zero. The payment calculation allocates no objects during each step.
+
+## Planned match boundary
+
+The integrated server will own orders, credits, unit state and victory checks. Clients will submit commands and display snapshots. Keep Fabric imports outside simulation. Begin with one generic faction, equal starts, arcade combat and damage limited to military targets. Reuse global production queues with diminishing bonuses for additional factories. Paid building orders will await valid placement before a dozer assembles them.
+
+Matches in the current world need terrain surveys and protected player builds. Dedicated temporary dimensions need equivalent income, travel times and construction space. Both need saved match state before allowing pause, resume or teardown. Restore player position and abilities on exit. Do not enable real match transitions before recovery tests pass.
+
+## Maintenance
+
+Prioritize performance, then gameplay, then visual polish. Document classes, methods, formulas, side effects, edge cases and performance decisions. Keep comments, tests, manual checks, roadmap and changelog current with every change. Record measured results separately from targets.
+
+## Camera preview
+
+The client mixin adjusts camera position after vanilla alignment and before frustum creation. The HUD mixin skips Hud extraction while the preview is active. The entity mixin excludes the local player during visibility checks. No game mode, inventory, coordinates or persistent visibility settings are changed. Reverify all five targets on a Minecraft update.
+
+CommanderScreen samples the scaled pointer every render frame. InputConstants supplies the physical key identifiers. Middle drag takes priority over WASD, which takes priority over edge panning. Focus loss clears held keys. The 50 ms frame cap prevents jumps. Keyboard and edge movement are fixed at 0 ms acceleration. Normalize diagonal input to keep a constant speed of 14 blocks per second. A fixed yaw of 45 degrees uses a constant diagonal basis. Drag sensitivity approximates a vertical field of view of 70 degrees. Zoom uses exponential smoothing.
+
+The test radius is 128 blocks around the player. Replace that clamp with map boundaries after match creation exists. Loaded chunks still depend on the normal client view distance. GroundHeight reads five loaded columns within three blocks, scanning down at most 48 blocks from the surface for natural materials. Median filtering rejects isolated outliers. Target height is sampled at most ten times per second while crossing columns. The pivot eases toward it each frame. A tall building can exhaust the scan and a roof made of natural materials can be misclassified. No reliable block ownership history exists yet.
+
+F8 samples general data four times per second. The pan bar uses displacement per frame after boundary clamping divided by the simulation step. Labels are cached in tenths of a block per second. The heap display uses JVM memory, not system RAM. Coordinates come from the actual camera. There is no live RTS simulation yet, so its line marks it inactive.
+
+## Visibility and selection
+
+GroundHeight.protect checks the camera's horizontal footprint at the requested zoom against loaded surface columns. Solid collision or liquid raises the pivot immediately. Extra lift decays when clear. An intervening cliff can still obscure the target. The distance readout measures pivot to eye, so ground clearance can exceed it.
+
+LeafWindow publishes an immutable, quantized sight corridor to mesh workers. The section compiler receives air only for tagged leaves inside this corridor. Previous and new volumes mark loaded sections dirty if their palettes can contain leaves. Screen removal clears the mask before requesting a rebuild. The mask is approximate. Rendering may lag while sections rebuild. This hook assumes Minecraft 26.4.1's standard section compiler. Toast suppression leaves the queue intact.
+
+PracticeField projects fixed markers on a horizontal plane using camera pitch, FOV and pan. A bit mask records the six friendly selections. Each of ten control groups stores its own snapshot. Markers are overlays, so terrain depth does not hide them. PracticeOverlay owns pointer hit tests and routes both the badge and order notification through the same action resolver. The exercise does not submit orders to a server.
+
+Target focus is a separate index and never enters a control group. The cursor resolves the target's action even with zero friendly units. Right click identifies the current pointer target independently. The square hit area measures 13 pixels per side, includes one pixel of tolerance and uses the nearest marker on overlap. Diagnostics draw before markers.

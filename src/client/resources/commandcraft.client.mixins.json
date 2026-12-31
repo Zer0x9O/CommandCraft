@@ -1,0 +1,6 @@
+{
+  "required": true,
+  "package": "io.github.zer0x9o.commandcraft.mixin",
+  "client": ["CommanderCameraMixin", "PreviewHudMixin", "PreviewPlayerMixin", "PreviewToastMixin", "PreviewLeavesMixin"],
+  "injectors": {"defaultRequire": 1}
+}

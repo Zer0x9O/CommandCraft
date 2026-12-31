@@ -1,0 +1,40 @@
+# IntelliJ and editor state
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Generated builds and local Gradle caches
+.gradle/
+build/
+out/
+bin/
+*.class
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+*.zip
+
+# Development game state, diagnostics and performance captures
+run/
+runClient/
+runServer/
+saves/
+screenshots/
+logs/
+crash-reports/
+*.log
+*.jfr
+*.hprof
+hs_err_pid*
+
+# Local settings and credentials
+.env
+.env.*
+local.properties
+*.key
+*.pem
+*.p12
+*.jks

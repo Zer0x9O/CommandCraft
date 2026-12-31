@@ -1,0 +1,12 @@
+pluginManagement {
+	repositories {
+		maven {
+			name = 'Fabric'
+			url = 'https://maven.fabricmc.net/'
+		}
+		gradlePluginPortal()
+	}
+}
+
+// Keep the output archive prefix aligned with the Fabric mod identifier.
+rootProject.name = 'commandcraft_rts'
