@@ -59,6 +59,14 @@ public final class PracticeField {
         }
     }
 
+    /** Replace the six friendly hit positions with projected moving models. */
+    public void locate(int i, int px, int py, boolean onScreen) {
+        if (i == 0) visible = 0;
+        x[i] = px;
+        y[i] = py;
+        if (onScreen) visible |= 1 << i;
+    }
+
     /**
      * Find the closest visible icon within its hit area.
      *

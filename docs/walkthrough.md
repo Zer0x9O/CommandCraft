@@ -18,6 +18,8 @@ flowchart TD
     Gate -->|Yes| Camera[Camera preview]
     Camera -->|T| Practice[Selection practice]
     Practice -->|T| Camera
+    Camera -->|M| Movement[Movement drill]
+    Movement -->|M| Camera
     Camera -->|Escape| Tablet
 ```
 
@@ -51,7 +53,7 @@ flowchart TD
 | PreviewHudMixin.java | Hud.extractRenderState | Skip the standard HUD during the preview |
 | PreviewPlayerMixin.java | LevelExtractor.isEntityVisible | Exclude the local player while keeping other entities visible |
 | PreviewToastMixin.java | ToastManager.extractRenderState | Suppress toast drawing without deleting the queue |
-| PreviewLeavesMixin.java | SectionCompiler.compile | Filter mesh input for leaves while preserving the actual blocks |
+| PreviewLeavesMixin.java | SectionCompiler.compile | Filter mesh input for leaves and vertical log stacks while preserving the actual blocks |
 
 When changing the Minecraft version, check every target signature and the block lookup redirected by the section compiler. A Java compile cannot prove that these hooks apply at launch.
 
@@ -81,3 +83,10 @@ A right click identifies its own target, even if another symbol was previously i
 | src/client/resources/commandcraft.client.mixins.json | Lists the five client hooks and requires their targets to match |
 
 Resource files use strict JSON. Their explanations live here so comments cannot break the loader.
+
+## How a move reaches the screen
+
+1. CommanderScreen creates MovementDrill on M. The drill owns the six actors, the selection and the terrain cache. TabletClient submits the models only while that exercise is active.
+2. FieldView projects each model into the same GUI coordinates used by PracticeField. A right click traces a ray back into the terrain. OutdoorMap reads loaded columns on demand, rejecting water and trunks.
+3. Maneuvers assigns separate formation slots and searches for paths. Each actor follows its own route. H clears the selected routes. Both F and the panel use MovementDrill.formation to request Maneuvers.regroup. A stationary selection gets local routes immediately.
+4. MovementDrill advances the actors in steps of one sixtieth of a second and draws the panel. VoxelUnits submits geometry relative to the camera. No Minecraft entities are spawned.
